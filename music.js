@@ -66,7 +66,8 @@
     playing = true; setUI(); save();
     if (useSynth) { if (!timer) startSynth(); return; }
     if (!audio) {
-      audio = new Audio("song.mp3"); audio.loop = true; audio.volume = 0.6;
+      audio = new Audio("song.mp3"); audio.loop = true; audio.volume = 0.6; audio.preload = "auto";
+      try { var t0 = parseFloat(sessionStorage.getItem("wmusic_t") || "0"); if (t0 > 0) audio.addEventListener("loadedmetadata", function () { try { audio.currentTime = t0 % (audio.duration || 1e9); } catch (e) {} }, { once: true }); } catch (e) {}
       audio.addEventListener("error", function () { audio = null; useSynth = true; if (playing) startSynth(); });
     }
     var p = audio.play(); if (p && p.catch) p.catch(function () { if (!useSynth) { playing = false; setUI(); } });
@@ -78,6 +79,9 @@
   }
   b.addEventListener("click", function (e) { e.stopPropagation(); playing ? pause() : play(); });
 
+  addEventListener("pagehide", function () { try { if (audio) sessionStorage.setItem("wmusic_t", String(audio.currentTime || 0)); } catch (e) {} });
+  // continue straight away if the guest already had music on (other page); if the browser blocks it, the first tap starts it
+  if (want === "on") play();
   // start on first user gesture (envelope click or any tap) unless the guest turned it off
   function first() {
     document.removeEventListener("click", first, true);

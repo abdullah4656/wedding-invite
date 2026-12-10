@@ -389,9 +389,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a8b097;outline-offset
     data["Dietary / allergies"]=document.getElementById("x").value.trim()||"None";
     send.disabled=true;msg.textContent="Sending…";
     fetch("https://formsubmit.co/ajax/"+encodeURIComponent(mail),{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(data)})
-      .then(function(r){return r.json().then(function(j){if(!r.ok||j.success==="false")throw 0;return j})})
+      .then(function(r){return r.json().then(function(j){if(!r.ok||j.success==="false"||j.success===false){var e=new Error(j.message||"Request failed");e.fs=1;throw e}return j})})
       .then(function(){f.hidden=true;document.getElementById("done").hidden=false})
-      .catch(function(){send.disabled=false;msg.textContent="Sorry, your reply could not be sent. Please check your connection and try again.";msg.className="fine err"});
+      .catch(function(err){send.disabled=false;var m=(err&&err.fs)?String(err.message).slice(0,160):"Please check your connection and try again.";msg.textContent="Sorry, your reply could not be sent. "+m;msg.className="fine err";try{console.error("RSVP",err)}catch(x){}});
   });
 })();
 </script>
